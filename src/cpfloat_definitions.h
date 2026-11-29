@@ -54,12 +54,12 @@
       errno_t err = rand_s(&result);
       return result;
   }
-#else  /* #ifdef _WIN32
+#else  // #ifdef _WIN32
   // Use rand_r.
   unsigned int thread_safe_rand(unsigned int *seed_state) {
       return rand_r(seed_state);
   }
-#endif /* #ifdef _WIN32 */
+#endif // #ifdef _WIN32 */
 
 // Implementation below is available at:
 //    https://www.pcg-random.org/download.html
