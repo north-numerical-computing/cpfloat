@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 <html class="writer-html5" lang="en" data-content_root="../">
 <head>
@@ -5,19 +7,18 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Function cpfloat_validate_optstruct &mdash; CPFloat latest documentation</title>
-      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
-      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=98b44b8a" />
       <link rel="stylesheet" type="text/css" href="../_static/collapsible-lists/css/tree_view.css?v=a885cde7" />
 
   
-  
-        <script src="../_static/jquery.js?v=8dae8fb0"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-        <script src="../_static/documentation_options.js?v=c6e86fd7"></script>
-        <script src="../_static/doctools.js?v=888ff710"></script>
-        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
-        <script src="../_static/collapsible-lists/js/CollapsibleLists.compressed.js?v=73120307"></script>
-        <script src="../_static/collapsible-lists/js/apply-collapsible-lists.js?v=660e4f45"></script>
+      <script src="../_static/jquery.js?v=958b65b0"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/collapsible-lists/js/CollapsibleLists.compressed.js?v=73120307"></script>
+      <script src="../_static/collapsible-lists/js/apply-collapsible-lists.js?v=660e4f45"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -258,8 +259,8 @@
 <li><p><strong>-2</strong> The required number of digits in <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;precision</span></code> is between 26 and 53 inclusive, which might cause double rounding if round-to- nearest is used. </p></li>
 <li><p><strong>-1</strong> The string in <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;format</span></code> is not valid. This is not an error as this value is not used by the C functions, but only by the MEX interface. </p></li>
 <li><p><strong>0</strong> All the parameters in <code class="docutils literal notranslate"><span class="pre">fpopts</span></code> are valid. </p></li>
-<li><p><strong>2</strong> The required number of digits in <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;precision</span></code> is larger than 53 , the number of significant digits in a variable of type <code class="docutils literal notranslate"><span class="pre">double</span></code>. </p></li>
-<li><p><strong>3</strong> The required minimum exponent in <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;emin</span></code> is larger than -1022 , the largest possible exponent for a variable of type <code class="docutils literal notranslate"><span class="pre">double</span></code>, or the required maximum exponent in <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;emax</span></code> is larger than 1023 , the largest possible exponent for a variable of type <code class="docutils literal notranslate"><span class="pre">double</span></code>. </p></li>
+<li><p><strong>2</strong> The required number of digits in <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;precision</span></code> is larger than 53, the number of significant digits in a variable of type <code class="docutils literal notranslate"><span class="pre">double</span></code>. </p></li>
+<li><p><strong>3</strong> The required minimum exponent in <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;emin</span></code> is larger than -1022, the largest possible exponent for a variable of type <code class="docutils literal notranslate"><span class="pre">double</span></code>, or the required maximum exponent in <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;emax</span></code> is larger than 1023, the largest possible exponent for a variable of type <code class="docutils literal notranslate"><span class="pre">double</span></code>. </p></li>
 <li><p><strong>5</strong> The value of <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;flip</span></code> indicates that soft errors should be introduced, but <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;p</span></code> is not a real number between 0 and 1 and thus does not represent a valid probability.</p></li>
 </ul>
 
