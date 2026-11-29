@@ -66,9 +66,10 @@
 //
 // *Really* minimal PCG32 code / (c) 2014 M.E. O'Neill / pcg-random.org
 // Licensed under Apache License 2.0 (NO WARRANTY, etc. see website)
-unsigned int thread_safe_rand(unsigned int* seedp)
+static inline
+unsigned int thread_safe_rand(uint64_t *seedp)
 {
-    unsigned int oldstate = *seedp;
+    uint64_t oldstate = *seedp;
     // Advance internal state
     *seedp = oldstate * 6364136223846793005ULL + 1;
     // Calculate output function (XSH RR), uses old state for max ILP
@@ -177,9 +178,9 @@ typedef enum {
 #define CPFLOAT_RANDSEEDTYPEF pcg32_random_t
 #define CPFLOAT_RANDSEEDTYPE pcg64_random_t
 #else /* #ifdef PCG_VARIANTS_H_INCLUDED */
-#define CPFLOAT_BITSEEDTYPE unsigned int
-#define CPFLOAT_RANDSEEDTYPEF size_t
-#define CPFLOAT_RANDSEEDTYPE size_t
+#define CPFLOAT_BITSEEDTYPE uint64_t
+#define CPFLOAT_RANDSEEDTYPEF uint64_t
+#define CPFLOAT_RANDSEEDTYPE uint64_t
 #endif /* #ifdef PCG_VARIANTS_H_INCLUDED */
 /** @endcond */
 

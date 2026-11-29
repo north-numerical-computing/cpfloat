@@ -252,7 +252,7 @@ typedef struct {
 #define PRNG_ADVANCE_RAND ADDSUFFIXTO(prng_advance_rand)
 static inline INTTYPE PRNG_ADVANCE_RAND(RANDSEEDTYPE *seed, size_t delta) {
   for (size_t i=0; i<delta; i++)
-    thread_safe_rand((unsigned int *)seed);
+    thread_safe_rand(seed);
   return GEN_SINGLE_RAND(seed);
 }
 #define ADVANCERAND(seed, thread, nloc) PRNG_ADVANCE_RAND(seed, thread);
