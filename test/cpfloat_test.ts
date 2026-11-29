@@ -134,13 +134,23 @@ float inf_float() {
 }
 
 static inline
-double nan_double() {
+double qnan_double() {
   return FPOFd(0x7ff8000000000000);
 }
 
 static inline
-float nan_float() {
+double snan_double() {
+  return FPOFd(0x7ff0000000000001);
+}
+
+static inline
+float qnan_float() {
   return FPOFf(0x7fa00000);
+}
+
+static inline
+float snan_float() {
+  return FPOFf(0x7f800001);
 }
 
 /* Initialize arrays. */
@@ -1016,8 +1026,9 @@ for (size_t storage = 0; storage < 2; storage++) {
 printf("1a. No rounding: special values\n");
 for (size_t mode = 1; mode < 3; mode++) {
   /* Infinity and non-a-number. */
-  size_t n = 4;
-  double xd [] = {0, -0, inf_double(), -inf_double(), nan_double()};
+  size_t n = 6;
+  double xd [] = {0, -0, inf_double(), -inf_double(),
+                  qnan_double(), snan_double()};
   double *zd = alloc_init_array_double(xd, n);
   double *yd = allocate_array_double(xd, n, mode);
   select_tests_det_double(yd, xd, zd, n, fpopts,
@@ -1025,7 +1036,8 @@ for (size_t mode = 1; mode < 3; mode++) {
   free(zd);
   free_array_double(yd, mode);
 
-  float xf [] = {0, -0, inf_float(), -inf_float(), nan_float()};
+  float xf [] = {0, -0, inf_float(), -inf_float(),
+                 qnan_float(), snan_float()};
   float *zf = alloc_init_array_float(xf, n);
   float *yf = allocate_array_float(xf, n, mode);
   select_tests_det_float(yf, xf, zf, n, fpopts,
@@ -2273,13 +2285,13 @@ free(tmpfout);
 printf("4a. Correctness of arithmetic operations\n");
 double xmin = minnormal(fpopts);
 double xmins = minsubnormal(fpopts);
-double ad[] = {nan_double(), -inf_double(), -2., -1, -xmin, -xmins, 0.,
+double ad[] = {qnan_double(), -inf_double(), -2., -1, -xmin, -xmins, 0.,
                xmins, xmin, 1., CONST_SQRT2, CONST_LOG2E, 2., CONST_E,
                CONST_PI, inf_double()};
-double bd[] = {nan_double(), -inf_double(), -2., -1, -xmin, -xmins, 0.,
+double bd[] = {qnan_double(), -inf_double(), -2., -1, -xmin, -xmins, 0.,
                xmins, xmin, 1., CONST_SQRT2, CONST_LOG2E, 2., CONST_E,
                CONST_PI, inf_double()};
-double cd[] = {nan_double(), -inf_double(), -2., -1, -xmin, -xmins, 0.,
+double cd[] = {qnan_double(), -inf_double(), -2., -1, -xmin, -xmins, 0.,
                xmins, xmin, 1., CONST_SQRT2, CONST_LOG2E, 2., CONST_E,
                CONST_PI, inf_double()};
 
@@ -2411,13 +2423,13 @@ free(refd);
 
 float xminf = minnormal(fpopts);
 float xminfs = minsubnormal(fpopts);
-float af[] = {nan_float(), -inf_float(), -2., -1, -xminf, -xminfs, 0.,
+float af[] = {qnan_float(), -inf_float(), -2., -1, -xminf, -xminfs, 0.,
                xminfs, xminf, 1., CONST_SQRT2, CONST_LOG2E, 2., CONST_E,
                CONST_PI, inf_float()};
-float bf[] = {nan_float(), -inf_float(), -2., -1, -xminf, -xminfs, 0.,
+float bf[] = {qnan_float(), -inf_float(), -2., -1, -xminf, -xminfs, 0.,
                xminfs, xminf, 1., CONST_SQRT2, CONST_LOG2E, 2., CONST_E,
                CONST_PI, inf_float()};
-float cf[] = {nan_float(), -inf_float(), -2., -1, -xminf, -xminfs, 0.,
+float cf[] = {qnan_float(), -inf_float(), -2., -1, -xminf, -xminfs, 0.,
                xminfs, xminf, 1., CONST_SQRT2, CONST_LOG2E, 2., CONST_E,
                CONST_PI, inf_float()};
 
@@ -2574,7 +2586,7 @@ for (size_t i = 0; i < nformats; i++) {
   double xminds = minsubnormal(fpopts);
   double ad[] = {-2., -1, -xmind, -xminds, xminds, xmind, 1., CONST_SQRT2,
                  CONST_LOG2E, 2., CONST_E, CONST_PI,
-                 nan_double(), 0, -inf_double(), inf_double()};
+                 qnan_double(), 0, -inf_double(), inf_double()};
 
   for (size_t i = 0; i < n_roundings; i++) {
     fpopts->round = det_roundings[i];
@@ -2686,7 +2698,7 @@ for (size_t i = 0; i < nformats; i++) {
   float xminfs = minsubnormal(fpopts);
   float af[] = { -2., -1, -xminf, xminf, 1., CONST_SQRT2,
                 CONST_LOG2E, 2., CONST_E, CONST_PI,
-                nan_float(), -xminfs, xminfs, 0, -inf_float(), inf_float()};
+                qnan_float(), -xminfs, xminfs, 0, -inf_float(), inf_float()};
 
   for (size_t i = 0; i < n_roundings; i++) {
     fpopts->round = det_roundings[i];

@@ -243,6 +243,10 @@ typedef struct {
 #define SIGN(x)(SIGNMASK & INTOF(x))
 #define ABS(x)(FPOF((INTTYPE)(ABSMASK & INTOF(x))))
 
+#define ISNANBITS(x)                                                         \
+  (((INTOF(x) & EXPMASK) == EXPMASK) && (INTOF(x) & FRACMASK) != 0)
+#define QNANMASK (INTCONST(1) << (DEFPREC-2))
+
 #ifndef PCG_VARIANTS_H_INCLUDED
 #ifdef _OPENMP
 #define PRNG_ADVANCE_RAND ADDSUFFIXTO(prng_advance_rand)
@@ -728,14 +732,22 @@ static inline void UPDATE_LOCAL_PARAMS(const FPTYPE *A,
       FOR_STRING(PARALLEL)                                                     \
       for (size_t i=0; i<numelem; i++) {                                       \
         DEPARENTHESIZE_MAYBE(PREPROC)                                          \
-        CONCATENATE(SCALARFUN, _SCALAR_SAME_EXP)(X, Y, p)                      \
+        if (ISNANBITS(Y))                                                      \
+          *(X) = FPOF(INTOF(Y) | QNANMASK);                                     \
+        else {                                                                 \
+          CONCATENATE(SCALARFUN, _SCALAR_SAME_EXP)(X, Y, p)                    \
+        }                                                                      \
         DEPARENTHESIZE_MAYBE(POSTPROC)                                         \
       }                                                                        \
     } else {                                                                   \
       FOR_STRING(PARALLEL)                                                     \
       for (size_t i=0; i<numelem; i++) {                                       \
         DEPARENTHESIZE_MAYBE(PREPROC)                                          \
-        CONCATENATE(SCALARFUN, _SCALAR_OTHER_EXP)(X, Y, p, lp)                 \
+        if (ISNANBITS(Y))                                                      \
+          *(X) = FPOF(INTOF(Y) | QNANMASK);                                     \
+        else {                                                                 \
+          CONCATENATE(SCALARFUN, _SCALAR_OTHER_EXP)(X, Y, p, lp)               \
+        }                                                                      \
         DEPARENTHESIZE_MAYBE(POSTPROC)                                         \
       }                                                                        \
     }                                                                          \
@@ -780,7 +792,11 @@ static inline void UPDATE_LOCAL_PARAMS(const FPTYPE *A,
     PRNG_RAND_ADVANCE(PARALLEL)                                                \
     for (size_t i=istart; i<iend; i++) {                                       \
       DEPARENTHESIZE_MAYBE(PREPROC)                                            \
-      RS_PROP_SCALAR(X, Y, p, lp)                                              \
+      if (ISNANBITS(Y))                                                        \
+        *(X) = FPOF(INTOF(Y) | QNANMASK);                                       \
+      else {                                                                   \
+        RS_PROP_SCALAR(X, Y, p, lp)                                            \
+      }                                                                        \
       DEPARENTHESIZE_MAYBE(POSTPROC)                                           \
     }                                                                          \
     PRNG_RAND_UPDATE(PARALLEL)                                                 \
@@ -796,7 +812,11 @@ static inline void UPDATE_LOCAL_PARAMS(const FPTYPE *A,
     PRNG_BIT_ADVANCE(PARALLEL)                                                 \
     for (size_t i=istart; i<iend; i++) {                                       \
       DEPARENTHESIZE_MAYBE(PREPROC)                                            \
-      RS_EQUI_SCALAR(X, Y, p, lp)                                              \
+      if (ISNANBITS(Y))                                                        \
+        *(X) = FPOF(INTOF(Y) | QNANMASK);                                       \
+      else {                                                                   \
+        RS_EQUI_SCALAR(X, Y, p, lp)                                            \
+      }                                                                        \
       DEPARENTHESIZE_MAYBE(POSTPROC)                                           \
     }                                                                          \
     PRNG_BIT_UPDATE(PARALLEL)                                                  \
@@ -809,7 +829,11 @@ static inline void UPDATE_LOCAL_PARAMS(const FPTYPE *A,
     FOR_STRING(PARALLEL)                                                       \
     for (size_t i=0; i<numelem; i++) {                                         \
       DEPARENTHESIZE_MAYBE(PREPROC)                                            \
-      RO_SCALAR(X, Y, p, lp)                                                   \
+      if (ISNANBITS(Y))                                                        \
+        *(X) = FPOF(INTOF(Y) | QNANMASK);                                       \
+      else {                                                                   \
+        RO_SCALAR(X, Y, p, lp)                                                 \
+      }                                                                        \
       DEPARENTHESIZE_MAYBE(POSTPROC)                                           \
     }                                                                          \
   }
@@ -1473,6 +1497,8 @@ GENERATE_TRIVARIATE_MATH_H(fma, fma)
 #undef LOCPARAMS
 #undef SIGN
 #undef ABS
+#undef ISNANBITS
+#undef QNANMASK
 
 #ifndef PCG_VARIANTS_H_INCLUDED
 #ifdef _OPENMP
