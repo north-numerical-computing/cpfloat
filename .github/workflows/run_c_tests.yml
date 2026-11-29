@@ -2,8 +2,17 @@ name: run-c-tests
 on:
   push:
 jobs:
-  build-and-run-c-tests:
+  c-tests:
+    name: ${{ matrix.target }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - ctest-pcg
+          - libtest-shared-pcg
+          - libtest-static-pcg
+          - ctest-c-prng
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -11,7 +20,5 @@ jobs:
         run: |
           sudo apt update
           sudo apt install -y check
-      - name: Build and run C tests
-        run: make ctest
-      - name: Build and run library tests
-        run: make libtest
+      - name: Build and run tests
+        run: make "${{ matrix.target }}"

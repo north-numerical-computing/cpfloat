@@ -63,6 +63,9 @@ init(%):
 $(DEPSDIR)pcg-c/src/libpcg_random.a: init(pcg-c)
 	cd $(DEPSDIR)pcg-c; $(MAKE)
 
+$(PCG_HEADER): init(pcg-c)
+	test -f $@
+
 .PHONY: libpcg
 libpcg: $(DEPSDIR)pcg-c/src/libpcg_random.a
 
@@ -102,7 +105,8 @@ HEADERS=$(INCDIR)cpfloat_definitions.h $(INCDIR)cpfloat_docmacros.h \
 $(HEADERS):$(INCDIR)cpfloat_%.h:$(SRCDIR)cpfloat_%.h $(INCDIR)
 	$(CP) $< $@
 
-$(BUILDDIR)cpfloat.tmp: $(SRCDIR)cpfloat_binary32.h $(SRCDIR)cpfloat_binary64.h
+$(BUILDDIR)cpfloat.tmp: $(SRCDIR)cpfloat_binary32.h \
+		$(SRCDIR)cpfloat_binary64.h | $(BUILDDIR)
 	sed '/CPFLOAT_BINARY\|^#include "cpfloat_\(doc\|def\)/d' \
 		$(SRCDIR)cpfloat_binary32.h > $(BUILDDIR)cpfloat.tmp
 	sed '/CPFLOAT_BINARY\|^#include "cpfloat_\(doc\|def\)/d' \
@@ -110,7 +114,7 @@ $(BUILDDIR)cpfloat.tmp: $(SRCDIR)cpfloat_binary32.h $(SRCDIR)cpfloat_binary64.h
 	sed 's/static inline //g' $(BUILDDIR)cpfloat.tmp > $(BUILDDIR)cpfloat.tmpfinal
 	$(MV) $(BUILDDIR)cpfloat.tmpfinal $(BUILDDIR)cpfloat.tmp
 
-$(BUILDDIR)cpfloat_template.c: $(SRCDIR)cpfloat_template.h
+$(BUILDDIR)cpfloat_template.c: $(SRCDIR)cpfloat_template.h | $(BUILDDIR)
 	sed 's/static inline//g' $< > $@
 
 $(BUILDDIR)cpfloat.c: $(BUILDDIR)cpfloat.tmp $(BUILDDIR)cpfloat_template.c
@@ -203,43 +207,55 @@ $(BINDIR)cpfloat.mex: $(MEXDIR)cpfloat.c libpcg $(BINDIR)
 
 
 .PHONY: test
-test: ctest libtest mtest otest
+test: ctest-pcg libtest-pcg mtest otest
 
 $(TESTDIR)cpfloat_test.c: $(TESTDIR)cpfloat_test.ts
 	$(CHECKMK) clean_mode=1 $< > $@
 
-$(BINDIR)cpfloat_test: $(TESTDIR)cpfloat_test.c libpcg $(BINDIR)
+$(BINDIR)cpfloat_test_pcg: $(TESTDIR)cpfloat_test.c libpcg | $(BINDIR)
 	$(CC) $(CFLAGS) $(COPTIM) -fsanitize=undefined -o $@ $< \
 		$(CHECKLIBS) $(LDFLAGS) $(LDLIBS)
 
-.PHONY: ctest
-ctest: $(BINDIR)cpfloat_test
+.PHONY: ctest-pcg
+ctest-pcg: $(BINDIR)cpfloat_test_pcg
 	$<
 	$(MV) cpfloat_test.log $(TESTDIR)
+
+$(BINDIR)cpfloat_test_c_prng: $(TESTDIR)cpfloat_test.c | $(BINDIR)
+	$(CC) $(WFLAGS) $(ARCHFLAGS) -std=gnu99 -I$(SRCDIR) $(COPTIM) \
+		-fsanitize=undefined -fopenmp -o $@ $< \
+		$(CHECKLIBS) -lm
+
+.PHONY: ctest-c-prng
+ctest-c-prng: $(BINDIR)cpfloat_test_c_prng
+	OMP_NUM_THREADS=1 $<
+	$(MV) cpfloat_test.log $(TESTDIR)cpfloat_test_c_prng.log
 
 $(TESTDIR)libcpfloat_test.c: $(TESTDIR)cpfloat_test.c
 	sed '/#include "cpfloat_binary32.h"/d' $< > $@
 	sed 's/#include "cpfloat_binary64.h"/#include "cpfloat.h"/g' $@ > cpfloath.temp
 	$(MV) cpfloath.temp $@
 
-$(BINDIR)libcpfloat_static_test: $(TESTDIR)libcpfloat_test.c lib
+$(BINDIR)libcpfloat_static_test: $(TESTDIR)libcpfloat_test.c \
+		$(LIBDIR)libcpfloat.a $(HEADERS) $(INCDIR)cpfloat.h | $(BINDIR)
 	$(CC) $(CFLAGS) $(COPTIM) -fsanitize=undefined -static -o $@ $< \
 		-I$(INCDIR) -L$(LIBDIR) -lcpfloat $(CHECKLIBS)
 
-$(BINDIR)libcpfloat_shared_test: $(TESTDIR)libcpfloat_test.c lib
+$(BINDIR)libcpfloat_shared_test: $(TESTDIR)libcpfloat_test.c \
+		$(LIBDIR)libcpfloat.so $(HEADERS) $(INCDIR)cpfloat.h | $(BINDIR)
 	$(CC) $(CFLAGS) $(COPTIM) -fsanitize=undefined -o $@ $< \
 		-I$(INCDIR) -L$(LIBDIR) -lcpfloat $(CHECKLIBS) -lm
 
-.PHONY: libtest
-libtest: libtest-shared libtest-static
+.PHONY: libtest-pcg
+libtest-pcg: libtest-shared-pcg libtest-static-pcg
 
-.PHONY: libtest-shared
-libtest-shared: $(BINDIR)libcpfloat_shared_test
+.PHONY: libtest-shared-pcg
+libtest-shared-pcg: $(BINDIR)libcpfloat_shared_test
 	export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$(LIBDIR); $<
-	$(MV) cpfloat_test.log $(TESTDIR)libcpfloat_dinamic_test.log
+	$(MV) cpfloat_test.log $(TESTDIR)libcpfloat_dynamic_test.log
 
-.PHONY: libtest-static
-libtest-static: $(BINDIR)libcpfloat_static_test
+.PHONY: libtest-static-pcg
+libtest-static-pcg: $(BINDIR)libcpfloat_static_test
 	$<
 	$(MV) cpfloat_test.log $(TESTDIR)libcpfloat_static_test.log
 
