@@ -2596,6 +2596,16 @@ for (size_t i = 0; i < nformats; i++) {
     cpf_ldexp(xd, xd, exp, n-3, fpopts);
     check_equality_double(xd, refd, n-3);
 
+    fpopts->subnormal = CPFLOAT_SUBN_USE;
+    int scaling_exp[] = {-1, 1};
+    long scaling_lexp[] = {-1, 1};
+    double scaling_ad[] = {xminds, maxnormal(fpopts)};
+    double scaling_refd[] = {xminds / 2, 2 * maxnormal(fpopts)};
+    cpfloat(scaling_refd, scaling_refd, 2, fpopts);
+    cpf_scalbn(xd, scaling_ad, scaling_exp, 2, fpopts);
+    check_equality_double(xd, scaling_refd, 2);
+    fpopts->subnormal = CPFLOAT_SUBN_RND;
+
     cpf_ilogb(exp, ad, n-3, fpopts);
     for (size_t j = 0; j < n; j++)
       lexp[j] = (long)exp[j];
@@ -2603,12 +2613,21 @@ for (size_t i = 0; i < nformats; i++) {
     cpf_div(xd, ad, xd, n-3, fpopts);
     cpf_ldexp(xd, xd, exp, n-3, fpopts);
     check_equality_double(xd, refd, n-3);
+    fpopts->subnormal = CPFLOAT_SUBN_USE;
+    cpf_scalbln(xd, scaling_ad, scaling_lexp, 2, fpopts);
+    check_equality_double(xd, scaling_refd, 2);
+    fpopts->subnormal = CPFLOAT_SUBN_RND;
 
     // Removing nans and infs for this test.
     cpf_ilogb(exp, ad, n-4, fpopts);
     cpf_logb(xd, ad, n-4, fpopts);
     for (size_t j = 0; j < n-4; j++)
       ck_assert(nan_safe_compare_double(xd[j], (double) exp[j]));
+    double logb_ad[] = {maxbound(fpopts)};
+    double logb_refd[] = {(double) fpopts->emax};
+    cpfloat(logb_refd, logb_refd, 1, fpopts);
+    cpf_logb(xd, logb_ad, 1, fpopts);
+    check_equality_double(xd, logb_refd, 1);
 
     cpf_isfinite(exp, ad, n, fpopts);
     for (size_t j = 0; j < n; j++)
@@ -2691,6 +2710,16 @@ for (size_t i = 0; i < nformats; i++) {
     cpf_ldexpf(xf, xf, exp, n-5, fpopts);
     check_equality_float(xf, reff, n-5);
 
+    fpopts->subnormal = CPFLOAT_SUBN_USE;
+    int scaling_exp[] = {-1, 1};
+    long scaling_lexp[] = {-1, 1};
+    float scaling_af[] = {xminfs, maxnormal(fpopts)};
+    float scaling_reff[] = {xminfs / 2, 2 * maxnormal(fpopts)};
+    cpfloatf(scaling_reff, scaling_reff, 2, fpopts);
+    cpf_scalbnf(xf, scaling_af, scaling_exp, 2, fpopts);
+    check_equality_float(xf, scaling_reff, 2);
+    fpopts->subnormal = CPFLOAT_SUBN_RND;
+
     cpf_ilogbf(exp, af, n-5, fpopts);
     for (size_t j = 0; j < n-5; j++)
       lexp[j] = (long)exp[j];
@@ -2698,6 +2727,10 @@ for (size_t i = 0; i < nformats; i++) {
     cpf_divf(xf, af, xf, n-5, fpopts);
     cpf_ldexpf(xf, xf, exp, n-5, fpopts);
     check_equality_float(xf, reff, n-5);
+    fpopts->subnormal = CPFLOAT_SUBN_USE;
+    cpf_scalblnf(xf, scaling_af, scaling_lexp, 2, fpopts);
+    check_equality_float(xf, scaling_reff, 2);
+    fpopts->subnormal = CPFLOAT_SUBN_RND;
 
     // Removing nans and infs for this test.
     cpf_ilogbf(exp, af, n-6, fpopts);
@@ -2705,6 +2738,11 @@ for (size_t i = 0; i < nformats; i++) {
     for (size_t j = 0; j < n-6; j++) {
       ck_assert(nan_safe_compare_float(xf[j], (float) exp[j]));
     }
+    float logb_af[] = {maxbound(fpopts)};
+    float logb_reff[] = {(float) fpopts->emax};
+    cpfloatf(logb_reff, logb_reff, 1, fpopts);
+    cpf_logbf(xf, logb_af, 1, fpopts);
+    check_equality_float(xf, logb_reff, 1);
 
     cpf_isfinitef(exp, af, n, fpopts);
     for (size_t j = 0; j < n; j++)
