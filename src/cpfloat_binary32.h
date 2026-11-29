@@ -314,8 +314,8 @@ static inline int cpf_fmaf(float *X, const float *A, const float *B,
 #define INITRAND(seed) *seed = time(NULL);
 #define GEN_SINGLE_RAND(seed) ((INTTYPE)thread_safe_rand(seed))
 #else /*# ifdef _OPENMP */
-#define INITRAND(seed) srand(time(NULL));
-#define GEN_SINGLE_RAND(seed) ((INTTYPE)rand())
+#define INITRAND(seed) *seed = time(NULL);
+#define GEN_SINGLE_RAND(seed) ((INTTYPE)thread_safe_rand(seed))
 #endif  /*# ifdef _OPENMP */
 #endif /* #ifndef PCG_VARIANTS_H_INCLUDED */
 

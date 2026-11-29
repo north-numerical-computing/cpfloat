@@ -39,7 +39,9 @@
 
 #if defined(_OPENMP)
 #include <omp.h>
+#endif
 
+#ifndef PCG_VARIANTS_H_INCLUDED
 /* Portable thread-safe pseudo-random number generator. */
 /*
  * FIXME: The version below would be a bit more robust,
@@ -77,7 +79,7 @@ unsigned int thread_safe_rand(uint64_t *seedp)
     unsigned int rot = oldstate >> 59u;
     return (xorshifted >> rot) | (xorshifted << ((-rot) & 31));
 }
-#endif /* #if defined(_OPENMP) */
+#endif /* #ifndef PCG_VARIANTS_H_INCLUDED */
 
 /**
  * @brief Prefix for all library function names.

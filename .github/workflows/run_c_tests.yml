@@ -10,9 +10,11 @@ jobs:
       matrix:
         target:
           - ctest-pcg
+          - ctest-pcg-no-omp
+          - ctest-c-prng
+          - ctest-c-prng-no-omp
           - libtest-shared-pcg
           - libtest-static-pcg
-          - ctest-c-prng
     steps:
       - name: Check out repository
         uses: actions/checkout@v7

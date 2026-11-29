@@ -151,7 +151,7 @@ $(BUILDDIR)cpfloat-shared.o: $(BUILDDIR)cpfloat.c $(HEADER_DEPS)
 	$(CC) $(CFLAGS) $(COPTIM) -fPIC -c $< -o $@
 
 $(BUILDDIR)cpfloat-static.o: $(BUILDDIR)cpfloat.c $(HEADER_DEPS)
-	$(CC) $(CFLAGS) $(COPTIM) -c $< -o $@
+	$(CC) $(CFLAGS) $(COPTIM) -fopenmp -c $< -o $@
 
 LIBPCG_OBJ=$(DEPSDIR)pcg-c/src/pcg-global-32.o \
 	$(DEPSDIR)pcg-c/src/pcg-advance-64.o \
@@ -218,18 +218,37 @@ $(BINDIR)cpfloat_test_pcg: $(TESTDIR)cpfloat_test.c libpcg | $(BINDIR)
 
 .PHONY: ctest-pcg
 ctest-pcg: $(BINDIR)cpfloat_test_pcg
-	$<
+	OMP_NUM_THREADS=1 $<
 	$(MV) cpfloat_test.log $(TESTDIR)
 
 $(BINDIR)cpfloat_test_c_prng: $(TESTDIR)cpfloat_test.c | $(BINDIR)
 	$(CC) $(WFLAGS) $(ARCHFLAGS) -std=gnu99 -I$(SRCDIR) $(COPTIM) \
 		-fsanitize=undefined -fopenmp -o $@ $< \
-		$(CHECKLIBS) -lm
+		$(CHECKLIBS) -lm -fopenmp
 
 .PHONY: ctest-c-prng
 ctest-c-prng: $(BINDIR)cpfloat_test_c_prng
 	OMP_NUM_THREADS=1 $<
 	$(MV) cpfloat_test.log $(TESTDIR)cpfloat_test_c_prng.log
+
+$(BINDIR)cpfloat_test_pcg_no_omp: $(TESTDIR)cpfloat_test.c libpcg $(BINDIR)
+	$(CC) $(WFLAGS) $(ARCHFLAGS) -std=gnu99 -I$(SRCDIR) \
+		$(PCG_INCLUDE) $(COPTIM) -fsanitize=undefined -o $@ $< \
+		$(CHECKLIBS) $(LDFLAGS) -lm -lpcg_random
+
+.PHONY: ctest-pcg-no-omp
+ctest-pcg-no-omp: $(BINDIR)cpfloat_test_pcg_no_omp
+	$<
+	$(MV) cpfloat_test.log $(TESTDIR)cpfloat_test_pcg_no_omp.log
+
+$(BINDIR)cpfloat_test_c_prng_no_omp: $(TESTDIR)cpfloat_test.c $(BINDIR)
+	$(CC) $(WFLAGS) $(ARCHFLAGS) -std=gnu99 -I$(SRCDIR) $(COPTIM) \
+		-fsanitize=undefined -o $@ $< $(CHECKLIBS) -lm
+
+.PHONY: ctest-c-prng-no-omp
+ctest-c-prng-no-omp: $(BINDIR)cpfloat_test_c_prng_no_omp
+	$<
+	$(MV) cpfloat_test.log $(TESTDIR)cpfloat_test_c_prng_no_omp.log
 
 $(TESTDIR)libcpfloat_test.c: $(TESTDIR)cpfloat_test.c
 	sed '/#include "cpfloat_binary32.h"/d' $< > $@
@@ -239,7 +258,7 @@ $(TESTDIR)libcpfloat_test.c: $(TESTDIR)cpfloat_test.c
 $(BINDIR)libcpfloat_static_test: $(TESTDIR)libcpfloat_test.c \
 		$(LIBDIR)libcpfloat.a $(HEADERS) $(INCDIR)cpfloat.h | $(BINDIR)
 	$(CC) $(CFLAGS) $(COPTIM) -fsanitize=undefined -static -o $@ $< \
-		-I$(INCDIR) -L$(LIBDIR) -lcpfloat $(CHECKLIBS)
+		-I$(INCDIR) -L$(LIBDIR) -lcpfloat $(CHECKLIBS) -fopenmp -lm
 
 $(BINDIR)libcpfloat_shared_test: $(TESTDIR)libcpfloat_test.c \
 		$(LIBDIR)libcpfloat.so $(HEADERS) $(INCDIR)cpfloat.h | $(BINDIR)

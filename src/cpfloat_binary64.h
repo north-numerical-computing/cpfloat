@@ -308,15 +308,18 @@ static inline int cpf_fma(double *X, const double *A, const double *B,
 #warning "The default C random number generator is being used."
 #warning "Please compile with -include <path-to-pcg_variants.h>"
 #warning "and link with -L <path-to-libpcg_random.a> -lpcg_random."
-#define MAXRAND 0xFFFFFFFFFFFFFFFFULL
 #ifdef _OPENMP
+#define MAXRAND 0xFFFFFFFFFFFFFFFFULL
 #define INITRAND(seed) *seed = time(NULL);
 #define GEN_SINGLE_RAND(seed)                                                  \
-  ((INTTYPE)thread_safe_rand(seed) +                                          \
+  ((INTTYPE)thread_safe_rand(seed) +                                           \
    ((INTTYPE)thread_safe_rand(seed) << 32))
 #else /*# ifdef _OPENMP */
-#define INITRAND(seed) srand(time(NULL));
-#define GEN_SINGLE_RAND(seed) ((INTTYPE)rand() + ((INTTYPE)rand() << 31))
+#define MAXRAND 0xFFFFFFFFFFFFFFFFULL
+#define INITRAND(seed) *seed = time(NULL);
+#define GEN_SINGLE_RAND(seed)                                                  \
+  ((INTTYPE)thread_safe_rand(seed) +                                           \
+   ((INTTYPE)thread_safe_rand(seed) << 32))
 #endif  /*# ifdef _OPENMP */
 #endif /* #ifdef PCG_VARIANTS_H_INCLUDED */
 
