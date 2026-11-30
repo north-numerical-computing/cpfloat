@@ -119,6 +119,8 @@ Functions
 
 - :ref:`exhale_function_cpfloat__definitions_8h_1a40cadd0d988033b9aa1dc807083eed89`
 
+- :ref:`exhale_function_cpfloat__definitions_8h_1afd16bbccfb76189fd4383a7e20008ec3`
+
 
 Defines
 -------

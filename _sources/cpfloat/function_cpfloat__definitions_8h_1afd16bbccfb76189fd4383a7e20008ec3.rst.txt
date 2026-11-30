@@ -1,0 +1,14 @@
+.. _exhale_function_cpfloat__definitions_8h_1afd16bbccfb76189fd4383a7e20008ec3:
+
+Function thread_safe_rand
+=========================
+
+- Defined in :ref:`file_src_cpfloat_definitions.h`
+
+
+Function Documentation
+----------------------
+
+
+.. doxygenfunction:: thread_safe_rand(uint64_t *)
+   :project: CPFloat
