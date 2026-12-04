@@ -160,6 +160,8 @@ int cpfloat_populate_optstruct_from_format(optstruct *fpopts) {
 
 optstruct *init_optstruct() {
   optstruct *fpopts = malloc(sizeof(*fpopts));
+  if (fpopts == NULL)
+    return NULL;
   fpopts->bitseed = NULL;
   fpopts->randseedf = NULL;
   fpopts->randseed = NULL;
@@ -1298,7 +1300,7 @@ GENERATE_UNIVARIATE_MATH_H(erfc, erfc)
 GENERATE_UNIVARIATE_MATH_H(tgamma, tgamma)
 GENERATE_UNIVARIATE_MATH_H(lgamma, lgamma)
 
-/* Rounding and remainder functions */
+/* Rounding and remainder functions. */
 #define FIND_ROUNDING_PRECISION(extra_instructions)                            \
   (extra_instructions                                                          \
    int temp = ADDSUFFIXTO(ilogb)(*(A+i));                                      \
@@ -1400,6 +1402,9 @@ GENERATE_INTERFACE(nearbyint,
                    RINT_INIT_STRING, INTRODUCE_BITFLIP,
                    FIND_ROUNDING_PRECISION(),
                    NOOP)
+#undef RINT_INIT_STRING
+#undef FIND_ROUNDING_PRECISION
+
 GENERATE_BIVARIATE_PREFIX_MATH_H(remainder, remainder)
 
 GENERATE_INTERFACE(remquo,
