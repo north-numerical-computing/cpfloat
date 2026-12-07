@@ -102,6 +102,7 @@ int main() {
   fpopts->emax = 127;
   fpopts->emin = -126;
   fpopts->subnormal = 0;
+  fpopts->xmax = 0.0;
   fpopts->round = 1;
   fpopts->flip = 0;
   fpopts->p = 0.5;

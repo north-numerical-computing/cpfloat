@@ -50,7 +50,8 @@ static size_t nformats = 2;
 optstruct *fpopts;
 
 void fpopts_setup(void) {
-  fpopts = malloc(sizeof(optstruct));
+  fpopts = init_optstruct();
+  ck_assert(fpopts != NULL);
   fpopts->round = 1;
   fpopts->explim = CPFLOAT_EXPRANGE_STOR;
   fpopts->infinity = CPFLOAT_INF_USE;
@@ -58,14 +59,10 @@ void fpopts_setup(void) {
 
   fpopts->flip = 0;
   fpopts->p = 0.5;
-
-  fpopts->bitseed = NULL;
-  fpopts->randseedf = NULL;
-  fpopts->randseed = NULL;
 }
 
 void fpopts_teardown(void) {
-  free(fpopts);
+  free_optstruct(fpopts);
 }
 
 /***********************
@@ -442,13 +439,13 @@ void check_array_double(double *y, double *x, double *ref,
              "r = %d\n"
              "pr = %d\n"
              "e = %d\n"
-             "s = %d\n",
+             "s = %d, xmax = %g\n",
              j,
              x[j], *(uint64_t *)(x+j),
              y[j], *(uint64_t *)(y+j),
              ref[j], *(uint64_t *)(ref+j),
              fpopts->round, fpopts->precision, fpopts->emax,
-             fpopts->subnormal);
+             fpopts->subnormal, fpopts->xmax);
     }
     ck_assert(nan_safe_compare_double(y[j], ref[j]));
   }
@@ -469,13 +466,13 @@ void check_array_float(float *y, float *x, float *ref,
              "r = %d\n"
              "pr = %d\n"
              "e = %d\n"
-             "s = %d\n",
+             "s = %d, xmax = %g\n",
              j,
              x[j], * (uint32_t *)(x+j),
              y[j], * (uint32_t *)(y+j),
              ref[j], * (uint32_t *)(ref+j),
              fpopts->round, fpopts->precision,
-             fpopts->emax, fpopts->subnormal);
+             fpopts->emax, fpopts->subnormal, fpopts->xmax);
     }
     ck_assert(nan_safe_compare_float(y[j], ref[j]));
   }

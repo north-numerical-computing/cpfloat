@@ -162,6 +162,7 @@ optstruct *init_optstruct() {
   optstruct *fpopts = malloc(sizeof(*fpopts));
   if (fpopts == NULL)
     return NULL;
+  fpopts->xmax = 0.0;
   fpopts->bitseed = NULL;
   fpopts->randseedf = NULL;
   fpopts->randseed = NULL;
@@ -223,6 +224,8 @@ typedef struct {
   cpfloat_rounding_t round;
   cpfloat_saturation_t saturation;
   cpfloat_subnormal_t subnormal;
+  bool custom_xmax;
+  bool xmax_even;
   FPTYPE ftzthreshold;
   FPTYPE ofvalue;
   FPTYPE xmin;
@@ -348,6 +351,17 @@ static inline int VALIDATE_INPUT(const optstruct *fpopts) {
   if (fpopts->flip != CPFLOAT_SOFTERR_NO && (fpopts->p > 1 || fpopts->p < 0))
     return 5;
 
+  /* Return 6 if a maximum is supplied but is invalid. */
+  if (fpopts->explim == CPFLOAT_EXPRANGE_TARG && fpopts->xmax != 0.0) {
+    int exponent;
+    double x = fpopts->xmax;
+    if (!isfinite(x) || x <= 0.0 || fpopts->precision >= DEFPREC)
+      return 6;
+    double significand = ldexp(frexp(x, &exponent), fpopts->precision);
+    if (exponent - 1 != fpopts->emax || significand != floor(significand))
+      return 6;
+  }
+
   /* Return 0 or warning value. */
   return retval;
 }
@@ -388,6 +402,14 @@ static inline FPPARAMS COMPUTE_GLOBAL_PARAMS(const optstruct *fpopts,
 
   FPTYPE xmax = ldexp(1., emax) * (2-ldexp(1., 1-precision));
   FPTYPE xbnd = ldexp(1., emax) * (2-ldexp(1., -precision));
+  bool custom_xmax = fpopts->explim == CPFLOAT_EXPRANGE_TARG &&
+    fpopts->xmax != 0.0;
+  bool xmax_even = false;
+  if (custom_xmax) {
+    xmax = (FPTYPE)fpopts->xmax;
+    xbnd = (FPTYPE)(fpopts->xmax + ldexp(1., emax - (int)precision));
+    xmax_even = fmod(ldexp(fpopts->xmax, (int)precision - 1 - emax), 2.) == 0.;
+  }
   /*
    * Here, fpopts->saturation takes precedence over fpopts->infinity. Therefore,
    * when saturation arithmetic is used, infinities are not produced even when
@@ -402,6 +424,7 @@ static inline FPPARAMS COMPUTE_GLOBAL_PARAMS(const optstruct *fpopts,
 
   FPPARAMS params = {precision, emin, emax, fpopts->infinity, fpopts->round,
                      fpopts->saturation, fpopts->subnormal,
+                     custom_xmax, xmax_even,
                      ftzthreshold, ofvalue, xmin, xmax, xbnd,
                      leadmask, trailmask, NULL, NULL};
 
@@ -527,11 +550,12 @@ static inline void UPDATE_LOCAL_PARAMS(const FPTYPE *A,
     else                                                                       \
       *(x) = FPOF(SIGN(y) | INTOFCONST(p->ftzthreshold));                      \
   } else if (ABS(y) >= p->xbnd) { /* Overflow */                               \
-    *(x) = FPOF(SIGN(y) | INTOFCONST(p->ofvalue));                             \
+    *(x) = FPOF(SIGN(y) | INTOFCONST(                                          \
+      p->xmax_even && ABS(y) == p->xbnd ? p->xmax : p->ofvalue));              \
   } else {                                                                     \
     UPDATE_LOCAL_PARAMS(y, p, lp);                                             \
     INTTYPE LSB = ((INTOF(y) >> (DEFPREC-lp->precision)) & INTCONST(1))        \
-      | (lp->precision == 1 && DEFEMAX != p->emax); /* Hidden bit is one. */   \
+      | (lp->precision == 1 && (DEFEMAX != p->emax || p->custom_xmax));        \
     *(x) = FPOF((INTOF(y) + ((lp->trailmask >> 1) + LSB)) & lp->leadmask);     \
   }
 
@@ -730,12 +754,12 @@ static inline void UPDATE_LOCAL_PARAMS(const FPTYPE *A,
   {                                                                            \
     if (p->emax == DEFEMAX                                                     \
         && p->saturation == CPFLOAT_SAT_NO                                     \
-        && p->infinity == CPFLOAT_INF_USE) {                                   \
+        && p->infinity == CPFLOAT_INF_USE && !p->custom_xmax) {                \
       FOR_STRING(PARALLEL)                                                     \
       for (size_t i=0; i<numelem; i++) {                                       \
         DEPARENTHESIZE_MAYBE(PREPROC)                                          \
         if (ISNANBITS(Y))                                                      \
-          *(X) = FPOF(INTOF(Y) | QNANMASK);                                     \
+          *(X) = FPOF(INTOF(Y) | QNANMASK);                                    \
         else {                                                                 \
           CONCATENATE(SCALARFUN, _SCALAR_SAME_EXP)(X, Y, p)                    \
         }                                                                      \
@@ -746,7 +770,7 @@ static inline void UPDATE_LOCAL_PARAMS(const FPTYPE *A,
       for (size_t i=0; i<numelem; i++) {                                       \
         DEPARENTHESIZE_MAYBE(PREPROC)                                          \
         if (ISNANBITS(Y))                                                      \
-          *(X) = FPOF(INTOF(Y) | QNANMASK);                                     \
+          *(X) = FPOF(INTOF(Y) | QNANMASK);                                    \
         else {                                                                 \
           CONCATENATE(SCALARFUN, _SCALAR_OTHER_EXP)(X, Y, p, lp)               \
         }                                                                      \
@@ -808,14 +832,14 @@ static inline void UPDATE_LOCAL_PARAMS(const FPTYPE *A,
 #define RS_EQUI(X, Y, PREPROC, POSTPROC, PARALLEL, INIT_BITSEED,               \
                 numelem, p, lp)                                                \
   PRNG_BIT_INIT                                                                \
-  BITTYPE randombit;                                                           \
   PARALLEL_STRING(PARALLEL)                                                    \
   {                                                                            \
+    BITTYPE randombit;                                                         \
     PRNG_BIT_ADVANCE(PARALLEL)                                                 \
     for (size_t i=istart; i<iend; i++) {                                       \
       DEPARENTHESIZE_MAYBE(PREPROC)                                            \
       if (ISNANBITS(Y))                                                        \
-        *(X) = FPOF(INTOF(Y) | QNANMASK);                                       \
+        *(X) = FPOF(INTOF(Y) | QNANMASK);                                      \
       else {                                                                   \
         RS_EQUI_SCALAR(X, Y, p, lp)                                            \
       }                                                                        \
@@ -832,7 +856,7 @@ static inline void UPDATE_LOCAL_PARAMS(const FPTYPE *A,
     for (size_t i=0; i<numelem; i++) {                                         \
       DEPARENTHESIZE_MAYBE(PREPROC)                                            \
       if (ISNANBITS(Y))                                                        \
-        *(X) = FPOF(INTOF(Y) | QNANMASK);                                       \
+        *(X) = FPOF(INTOF(Y) | QNANMASK);                                      \
       else {                                                                   \
         RO_SCALAR(X, Y, p, lp)                                                 \
       }                                                                        \
@@ -1301,10 +1325,25 @@ GENERATE_UNIVARIATE_MATH_H(tgamma, tgamma)
 GENERATE_UNIVARIATE_MATH_H(lgamma, lgamma)
 
 /* Rounding and remainder functions. */
+#define INTEGER_XMAX_INIT                                                      \
+  if (params.custom_xmax && fpopts->precision > (unsigned)(params.emax+1)) {   \
+    params.xmax = floor(params.xmax);                                          \
+    params.xbnd = params.xmax + 0.5;                                           \
+    params.xmax_even = fmod(params.xmax, 2.) == 0.;                            \
+    if (params.saturation == CPFLOAT_SAT_USE)                                  \
+      params.ofvalue = params.xmax;                                            \
+  }
+
 #define FIND_ROUNDING_PRECISION(extra_instructions)                            \
   (extra_instructions                                                          \
    int temp = ADDSUFFIXTO(ilogb)(*(A+i));                                      \
-   if (temp == FP_ILOGB0 || temp == FP_ILOGBNAN || temp == INT_MAX) {          \
+   if (params.custom_xmax) {                                                   \
+     params.precision = temp < 0 ? 1 :                                         \
+       (temp < (int)fpopts->precision ? (cpfloat_precision_t)(temp+1) :        \
+        fpopts->precision);                                                    \
+     params.ftzthreshold = params.xmin = 1.0;                                  \
+     params.emin = 0;                                                          \
+   } else if (temp == FP_ILOGB0 || temp == FP_ILOGBNAN || temp == INT_MAX) {   \
      params.precision = DEFPREC-1;                                             \
      params.emin = DEFEMIN;                                                    \
      params.emax = DEFEMAX;                                                    \
@@ -1316,27 +1355,33 @@ GENERATE_UNIVARIATE_MATH_H(lgamma, lgamma)
    UPDATE_GLOBAL_BITMASKS((&params));)
 
 #define RINT_INIT_STRING                                                       \
-  (if (fpopts->round == CPFLOAT_RND_NE) {                                      \
-    params.subnormal = CPFLOAT_SUBN_USE;                                       \
-    params.emax = DEFEMAX - 1;                                                 \
+  (if (params.custom_xmax) {                                                   \
+    INTEGER_XMAX_INIT                                                          \
   } else {                                                                     \
-    params.subnormal = CPFLOAT_SUBN_RND;                                       \
-    params.emax = DEFEMAX;                                                     \
-  }                                                                            \
-  params.xmax = ldexp(1., fpopts->emax) * (2-ldexp(1., 1-fpopts->precision));)
+    if (fpopts->round == CPFLOAT_RND_NE) {                                     \
+      params.subnormal = CPFLOAT_SUBN_USE;                                     \
+      params.emax = DEFEMAX - 1;                                               \
+    } else {                                                                   \
+      params.subnormal = CPFLOAT_SUBN_RND;                                     \
+      params.emax = DEFEMAX;                                                   \
+    }                                                                          \
+    params.xmax = ldexp(1., fpopts->emax) * (2-ldexp(1., 1-fpopts->precision));\
+  })
 
 GENERATE_INTERFACE(ceil,
                    FPTYPE *X, const FPTYPE *A,
                    X+i, A+i,
                    X, A,
-                   params.round = CPFLOAT_RND_TP;, INTRODUCE_BITFLIP,
+                   (params.round = CPFLOAT_RND_TP; INTEGER_XMAX_INIT),
+                   INTRODUCE_BITFLIP,
                    FIND_ROUNDING_PRECISION(),
                    NOOP)
 GENERATE_INTERFACE(floor,
                    FPTYPE *X, const FPTYPE *A,
                    X+i, A+i,
                    X, A,
-                   params.round = CPFLOAT_RND_TN;, INTRODUCE_BITFLIP,
+                   (params.round = CPFLOAT_RND_TN; INTEGER_XMAX_INIT),
+                   INTRODUCE_BITFLIP,
                    FIND_ROUNDING_PRECISION(),
                    NOOP)
 GENERATE_BIVARIATE_PREFIX_MATH_H(fmod, fmod)
@@ -1344,7 +1389,8 @@ GENERATE_INTERFACE(trunc,
                    FPTYPE *X, const FPTYPE *A,
                    X+i, A+i,
                    X, A,
-                   params.round = CPFLOAT_RND_TZ;, INTRODUCE_BITFLIP,
+                   (params.round = CPFLOAT_RND_TZ; INTEGER_XMAX_INIT),
+                   INTRODUCE_BITFLIP,
                    FIND_ROUNDING_PRECISION(),
                    NOOP)
 
@@ -1352,21 +1398,24 @@ GENERATE_INTERFACE(round,
                    FPTYPE *X, const FPTYPE *A,
                    X+i, A+i,
                    X, A,
-                   params.round = CPFLOAT_RND_NA;, INTRODUCE_BITFLIP,
+                   (params.round = CPFLOAT_RND_NA; INTEGER_XMAX_INIT),
+                   INTRODUCE_BITFLIP,
                    FIND_ROUNDING_PRECISION(),
                    NOOP)
 GENERATE_INTERFACE(lround,
                    long *r, const FPTYPE *A,
                    &loctmp, A+i,
                    r, A,
-                   params.round = CPFLOAT_RND_NA;, NO_BITFLIP,
+                   (params.round = CPFLOAT_RND_NA; INTEGER_XMAX_INIT),
+                   NO_BITFLIP,
                    FIND_ROUNDING_PRECISION(FPTYPE loctmp;),
                    *(r+i) = (long)loctmp;)
 GENERATE_INTERFACE(llround,
                    long long *r, const FPTYPE *A,
                    &loctmp, A+i,
                    r, A,
-                   params.round = CPFLOAT_RND_NA;, NO_BITFLIP,
+                   (params.round = CPFLOAT_RND_NA; INTEGER_XMAX_INIT),
+                   NO_BITFLIP,
                    FIND_ROUNDING_PRECISION(FPTYPE loctmp;),
                    *(r+i) = (long long)loctmp;)
 
@@ -1403,6 +1452,7 @@ GENERATE_INTERFACE(nearbyint,
                    FIND_ROUNDING_PRECISION(),
                    NOOP)
 #undef RINT_INIT_STRING
+#undef INTEGER_XMAX_INIT
 #undef FIND_ROUNDING_PRECISION
 
 GENERATE_BIVARIATE_PREFIX_MATH_H(remainder, remainder)

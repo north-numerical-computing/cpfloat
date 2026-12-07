@@ -17,7 +17,7 @@
  @return The function returns @b 0 if all the parameters are valid, and a \
  positive number if at least one of them is not. A negative number should be \
  understood as a warning, and indicates that a CPFloat function @em will \
- return @p 0 if @p fpopts is used as fourth argument, but might not perform as \
+ return @b 0 if @p fpopts is used as fourth argument, but might not perform as \
  intended.<p/>\
  \
  Possible return values are: \
@@ -37,7 +37,9 @@
  EMAX, the largest possible exponent for a variable of type `FPTYPE`. \
  \li @b  5 The value of @p fpopts->flip indicates that soft errors should be \
  introduced, but @p fpopts->p is not a real number between 0 and 1 and thus \
- does not represent a valid probability.<p/>\
+ does not represent a valid probability. \
+ \li @b  6 The value of @p fpopts->xmax is not a valid maximum. \
+ <p/>\
  \
  Errors take precedence over warnings, thus a nonpositive return value \
  implies no errors. In case of multiple issues, the return value is that of \

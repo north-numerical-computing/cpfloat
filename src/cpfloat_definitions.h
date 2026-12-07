@@ -339,6 +339,15 @@ typedef struct {
    * rounding mode if it is set to `CPFLOAT_SUBN_RND`.
    */
   cpfloat_subnormal_t subnormal;
+  /**
+   * @brief Maximum finite magnitude of target format.
+   *
+   * @details If this field is set to `0`, the default maximum finite value is
+   * selected. A nonzero value must be positive, finite, exactly representable
+   * in the target precision, and in the binade of @ref emax. The value is
+   * Ignored if  @ref explim is set to `CPFLOAT_EXPRANGE_STOR`.
+   */
+  double xmax;
 
   /* Bit flips. */
   /**
