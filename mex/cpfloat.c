@@ -76,8 +76,10 @@ void mexFunction(int nlhs,
                         "Second argument must be a struct.");
     } else if (!mxIsEmpty(prhs[1])) {
       mxArray *tmp = mxGetField(prhs[1], 0, "format");
+      bool format_supplied = tmp != NULL;
 
       if (tmp != NULL) {
+        fpopts->xmax = 0.0;
         if (mxGetM(tmp) == 0 && mxGetN(tmp) == 0)
           /* Set default format, for compatibility with chop. */
           strcpy(fpopts->format, "h");
@@ -143,13 +145,26 @@ void mexFunction(int nlhs,
           fpopts->precision = ((double *)mxGetData(tmp))[0];
           fpopts->emin = ((double *)mxGetData(tmp))[1];
           fpopts->emax = ((double *)mxGetData(tmp))[2];
-        } else {
+          fpopts->xmax = 0.0;
+        } else if (tmp != NULL || format_supplied) {
           mexErrMsgIdAndTxt("cpfloat:invalidparams",
                             "Invalid floating-point parameters specified.");
         }
       } else {
         mexErrMsgIdAndTxt("cpfloat:invalidformat",
                           "Invalid floating-point format specified.");
+      }
+
+      tmp = mxGetField(prhs[1], 0, "xmax");
+      if (tmp != NULL) {
+        if (mxIsEmpty(tmp))
+          fpopts->xmax = 0.0;
+        else if (mxIsNumeric(tmp) && !mxIsComplex(tmp) &&
+                 mxGetNumberOfElements(tmp) == 1)
+          fpopts->xmax = mxGetScalar(tmp);
+        else
+          mexErrMsgIdAndTxt("cpfloat:invalidxmax",
+                            "xmax must be a real numeric scalar or empty.");
       }
 
       /* Set default values to be compatible with MATLAB chop. */
@@ -295,6 +310,14 @@ void mexFunction(int nlhs,
                           "Selected precision may cause double rounding issues.");
     }
 
+    if (fpopts->explim == CPFLOAT_EXPRANGE_TARG && fpopts->xmax != 0.0) {
+      int status = mxIsSingle(prhs[0]) ? cpfloat_validate_optstructf(fpopts) :
+        cpfloat_validate_optstruct(fpopts);
+      if (status > 0)
+        mexErrMsgIdAndTxt("cpfloat:invalidxmax",
+                          "Invalid target parameters for the specified xmax.");
+    }
+
     /* Allocate and compute first output. */
     mwSize m, n;
     m = mxGetM(prhs[0]);
@@ -356,9 +379,9 @@ void mexFunction(int nlhs,
   if (nlhs > 1) {
     const char* field_names[] = {"format", "params", "explim", "infinity",
                                  "round", "saturation", "subnormal",
-                                 "flip", "p"};
+                                 "xmax", "flip", "p"};
     mwSize dims[2] = {1, 1};
-    plhs[1] = mxCreateStructArray(2, dims, 9, field_names);
+    plhs[1] = mxCreateStructArray(2, dims, 10, field_names);
     mxSetFieldByNumber(plhs[1], 0, 0, mxCreateString(fpopts->format));
 
     mxArray *outparams = mxCreateDoubleMatrix(1,3,mxREAL);
@@ -393,15 +416,17 @@ void mexFunction(int nlhs,
     outsubnormalptr[0] = fpopts->subnormal;
     mxSetFieldByNumber(plhs[1], 0, 6, outsubnormal);
 
+    mxSetFieldByNumber(plhs[1], 0, 7, mxCreateDoubleScalar(fpopts->xmax));
+
     mxArray *outflip = mxCreateDoubleMatrix(1,1,mxREAL);
     double *outflipptr = mxGetData(outflip);
     outflipptr[0] = fpopts->flip;
-    mxSetFieldByNumber(plhs[1], 0, 7, outflip);
+    mxSetFieldByNumber(plhs[1], 0, 8, outflip);
 
     mxArray *outp = mxCreateDoubleMatrix(1,1,mxREAL);
     double *outpptr = mxGetData(outp);
     outpptr[0] = fpopts->p;
-    mxSetFieldByNumber(plhs[1], 0, 8, outp);
+    mxSetFieldByNumber(plhs[1], 0, 9, outp);
 
   }
   if (nlhs > 2)
