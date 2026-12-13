@@ -262,7 +262,8 @@
 <li><p><strong>0</strong> All the parameters in <code class="docutils literal notranslate"><span class="pre">fpopts</span></code> are valid. </p></li>
 <li><p><strong>2</strong> The required number of digits in <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;precision</span></code> is larger than 24, the number of significant digits in a variable of type <code class="docutils literal notranslate"><span class="pre">double</span></code>. </p></li>
 <li><p><strong>3</strong> The required minimum exponent in <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;emin</span></code> is larger than -126, the largest possible exponent for a variable of type <code class="docutils literal notranslate"><span class="pre">double</span></code>, or the required maximum exponent in <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;emax</span></code> is larger than 127, the largest possible exponent for a variable of type <code class="docutils literal notranslate"><span class="pre">double</span></code>. </p></li>
-<li><p><strong>5</strong> The value of <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;flip</span></code> indicates that soft errors should be introduced, but <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;p</span></code> is not a real number between 0 and 1 and thus does not represent a valid probability.</p></li>
+<li><p><strong>5</strong> The value of <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;flip</span></code> indicates that soft errors should be introduced, but <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;p</span></code> is not a real number between 0 and 1 and thus does not represent a valid probability. </p></li>
+<li><p><strong>6</strong> The value of <code class="docutils literal notranslate"><span class="pre">fpopts-&gt;xmax</span></code> is not a valid maximum. </p></li>
 </ul>
 
 Errors take precedence over warnings, thus a nonpositive return value implies no errors. In case of multiple issues, the return value is that of the first error (or warning, if no error is present) encountered in the order given in the list above. </p>
@@ -271,7 +272,7 @@ Errors take precedence over warnings, thus a nonpositive return value implies no
 <dd class="field-odd"><p><strong>fpopts</strong> – <strong>[in]</strong> Parameters describing the target format, the rounding mode, and the probability of soft errors striking the rounded values. </p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The function returns <strong>0</strong> if all the parameters are valid, and a positive number if at least one of them is not. A negative number should be understood as a warning, and indicates that a CPFloat function <em>will</em> return <code class="docutils literal notranslate"><span class="pre">0</span></code> if <code class="docutils literal notranslate"><span class="pre">fpopts</span></code> is used as fourth argument, but might not perform as intended.</p>
+<dd class="field-even"><p>The function returns <strong>0</strong> if all the parameters are valid, and a positive number if at least one of them is not. A negative number should be understood as a warning, and indicates that a CPFloat function <em>will</em> return <strong>0</strong> if <code class="docutils literal notranslate"><span class="pre">fpopts</span></code> is used as fourth argument, but might not perform as intended.</p>
 </dd>
 </dl>
 </dd></dl>
