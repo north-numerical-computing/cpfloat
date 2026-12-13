@@ -232,18 +232,25 @@ function cpfloat_test
       [u,xmins,xmin,xmax,p,emins,emin,emax] = float_params('q43');
       options.format = 'E4M3';
       % Modification for OCP compliant q43.
-      emin = -6; % Previously thought to be 1-emax=-7.
-      emax = 8;  % Previously thought to be 7
+      emin = -6;            % Previously thought to be 1-emax=-7.
+      emax = 8;             % Previously thought to be 7
       emins = emin + 1 - p; % Exponent of smallest subnormal number.
       xmins = 2^emins;
       xmin = 2^emin;
-      xmax = 2^emax * (2-2^(1-p));
+      xmax = 448;           % OCP E4M3 maximum.
     elseif i == 4
       % Quarter precision tests.
       [u,xmins,xmin,xmax,p,emins,emin,emax] = float_params('q52');
       options.format = 'E5M2';
     end
     options.subnormal = 0;
+    if i == 3
+      below_of_midpoint = xmax + 2^(emax-p);
+      of_midpoint = below_of_midpoint + eps(below_of_midpoint);
+    else
+      of_midpoint = 2^emax * (2-(1/2)*2^(1-p));
+      below_of_midpoint = 2^emax * (2-(3/4)*2^(1-p));
+    end
 
     x = pi;
     if i == 1
@@ -351,13 +358,13 @@ function cpfloat_test
     % IEEE 754-2019, page 27: rule for rounding to infinity.
     % Round to nearest
     options.round = 1; % reset the rounding mode to default
-    x = 2^emax * (2-(1/2)*2^(1-p));  % Round to inf.
+    x = of_midpoint;  % Round to inf.
     c = cpfloat(x,options);
     assert_eq(c,inf)
     c = cpfloat(-x,options);
     assert_eq(c,-inf)
 
-    x = 2^emax * (2-(3/4)*2^(1-p));  % Round to realmax.
+    x = below_of_midpoint;  % Round to realmax.
     c = cpfloat(x,options);
     assert_eq(c,xmax)
     c = cpfloat(-x,options);
@@ -365,7 +372,7 @@ function cpfloat_test
 
     % Round toward plus infinity
     options.round = 2;
-    x = 2^emax * (2-(1/2)*2^(1-p));
+    x = of_midpoint;
     c = cpfloat(x,options);
     assert_eq(c,inf)
     c = cpfloat(-x,options);

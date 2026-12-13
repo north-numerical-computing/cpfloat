@@ -108,37 +108,46 @@ int cpfloat_populate_optstruct_from_format(optstruct *fpopts) {
   bool format_is_valid = true;
   bool is_subn_rnd_default = false;
   bool is_inf_no_default = false;
+  fpopts->xmax = 0.0;
   if (fmt == NULL || fmt[0] == '\0')
     return 1;
   else if (strcmp(fmt, "custom") == 0 || strcmp(fmt, "c") == 0) {
     return 2;
-  } else if (strcmp(fmt, "q43") == 0 || strcmp(fmt, "e4m3") == 0 || strcmp(fmt, "E4M3") == 0) {
+  } else if (strcmp(fmt, "q43") == 0 || strcmp(fmt, "e4m3") == 0 ||
+             strcmp(fmt, "fp8-e4m3") == 0 || strcmp(fmt, "E4M3") == 0) {
     fpopts->precision = 4;
     fpopts->emin = -6;
     fpopts->emax = 8;
+    fpopts->xmax = 448.0;
     is_inf_no_default = true;
-  } else if (strcmp(fmt, "q52") == 0 || strcmp(fmt, "e5m2") == 0 || strcmp(fmt, "E5M2") == 0) {
+  } else if (strcmp(fmt, "q52") == 0 || strcmp(fmt, "e5m2") == 0 ||
+             strcmp(fmt, "fp8-e5m2") == 0 || strcmp(fmt, "E5M2") == 0) {
     fpopts->precision = 3;
     fpopts->emin = -14;
     fpopts->emax = 15;
-  } else if (strcmp(fmt, "b") == 0 || strcmp(fmt, "bf16") == 0 || strcmp(fmt, "bfloat16") == 0) {
+  } else if (strcmp(fmt, "b") == 0 || strcmp(fmt, "bf16") == 0 ||
+             strcmp(fmt, "bfloat16") == 0) {
     fpopts->precision = 8;
     fpopts->emin = -126;
     fpopts->emax = 127;
     is_subn_rnd_default = true;
-  } else if (strcmp(fmt, "h") == 0 || strcmp(fmt, "fp16") == 0 || strcmp(fmt, "binary16") == 0 || strcmp(fmt, "half") == 0) {
+  } else if (strcmp(fmt, "h") == 0 || strcmp(fmt, "fp16") == 0 ||
+             strcmp(fmt, "binary16") == 0 || strcmp(fmt, "half") == 0) {
     fpopts->precision = 11;
     fpopts->emin = -14;
     fpopts->emax = 15;
-  } else if (strcmp(fmt, "t") == 0 || strcmp(fmt, "tf32") == 0 || strcmp(fmt, "TensorFloat-32") == 0) {
+  } else if (strcmp(fmt, "t") == 0 || strcmp(fmt, "tf32") == 0 ||
+             strcmp(fmt, "TensorFloat-32") == 0) {
     fpopts->precision = 11;
     fpopts->emin = -126;
     fpopts->emax = 127;
-  } else if (strcmp(fmt, "s") == 0 || strcmp(fmt, "fp32") == 0 || strcmp(fmt, "binary32") == 0 || strcmp(fmt, "single") == 0) {
+  } else if (strcmp(fmt, "s") == 0 || strcmp(fmt, "fp32") == 0 ||
+             strcmp(fmt, "binary32") == 0 || strcmp(fmt, "single") == 0) {
     fpopts->precision =  24;
     fpopts->emin = -126;
     fpopts->emax = 127;
-  } else if (strcmp(fmt, "d") == 0 || strcmp(fmt, "fp64") == 0 || strcmp(fmt, "binary64") == 0 || strcmp(fmt, "double") == 0) {
+  } else if (strcmp(fmt, "d") == 0 || strcmp(fmt, "fp64") == 0 ||
+             strcmp(fmt, "binary64") == 0 || strcmp(fmt, "double") == 0) {
     fpopts->precision =   53;
     fpopts->emin = -1022;
     fpopts->emax = 1023;

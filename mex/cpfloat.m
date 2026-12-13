@@ -74,12 +74,13 @@
 %     for this field is 0 if the target format is 'bfloat16' and 1 otherwise.
 %
 %   * The scalar FPOPTS.xmax optionally limits the largest finite magnitude.
-%     It must be positive, finite, exactly representable at the target
-%     precision, and in the binade of EMAX. The target precision must be
-%     smaller than the storage precision. Zero or [] selects the default
-%     maximum, in which case 0 is returned in OPTIONS.xmax. The field is
-%     ignored if FPOPTS.explim is 0. Supplying format or custom params resets
-%     this option to zero unless xmax is also supplied.
+%     It must be positive, finite, exactly representable at the target format,
+%     and in the binade of FPOPTS.emax. The target precision must be smaller
+%     than the storage precision. Zero or [] selects the conventional maximum,
+%     in which case 0 is returned in OPTIONS.xmax. The field is ignored when
+%     FPOPTS.explim is 0. The default value for this field is 448 for E4M3 and
+%    0 otherwise. Specifying a new FPOPTS.format or FPOPTS.params resets the
+%    field to its default value unless FPOPTS.xmax is also supplied.
 %
 %   * The scalar FPOPTS.flip specifies whether the function should simulate the
 %     occurrence of a single bit flip striking the floating-point representation
