@@ -24,6 +24,22 @@ The library was originally intended as a faster replacement for the MATLAB funct
 
 The code to reproduce the results of the tests in [[1]](#ref1) is [available on GitHub](https://github.com/north-numerical-computing/cpfloat_experiments).
 
+## Supported formats
+
+The table below reports the default parameters of the predefined floating-point formats supported by CPFloat, together with some useful parameters: the unit roundoff *u* = 2<sup>−*p*</sup>, the smallest positive normal number *x*<sub>min</sub> = 2<sup>*e*<sub>min</sub></sup>, the smallest positive subnormal number *x*<sub>min</sub><sup>(s)</sup> = 2<sup>*e*<sub>min</sub>−*p*+1</sup> (where applicable), and whether infinities are supported by default.
+Support for subnormal numbers and infinities can be enabled or disabled
+independently for all predefined formats.
+
+| Format | *p* | *e*<sub>min</sub> | *e*<sub>max</sub> | *σ* | *x*<sub>max</sub> | *u* | *x*<sub>min</sub> | *x*<sub>min</sub><sup>(s)</sup> | Infinities |
+|:---|---:|---:|---:|:---:|---:|---:|---:|---:|:---:|
+| `E4M3` | 4 | −6 | 8 | true | 448 | 2<sup>−4</sup> | 2<sup>−6</sup> | 2<sup>−9</sup> | No |
+| `E5M2` | 3 | −14 | 15 | true | 57344 | 2<sup>−3</sup> | 2<sup>−14</sup> | 2<sup>−16</sup> | Yes |
+| `binary16` | 11 | −14 | 15 | true | 65504 | 2<sup>−11</sup> | 2<sup>−14</sup> | 2<sup>−24</sup> | Yes |
+| `bfloat16` | 8 | −126 | 127 | false | 2<sup>128</sup> − 2<sup>120</sup> | 2<sup>−8</sup> | 2<sup>−126</sup> | — | Yes |
+| `TensorFloat-32` | 11 | −126 | 127 | true | 2<sup>128</sup> − 2<sup>117</sup> | 2<sup>−11</sup> | 2<sup>−126</sup> | 2<sup>−136</sup> | Yes |
+| `binary32` | 24 | −126 | 127 | true | 2<sup>128</sup> − 2<sup>104</sup> | 2<sup>−24</sup> | 2<sup>−126</sup> | 2<sup>−149</sup> | Yes |
+| `binary64` | 53 | −1022 | 1023 | true | 2<sup>1024</sup> − 2<sup>971</sup> | 2<sup>−53</sup> | 2<sup>−1022</sup> | 2<sup>−1074</sup> | Yes |
+
 
 # Dependencies
 
