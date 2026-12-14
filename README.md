@@ -3,34 +3,37 @@
 [![Octave tests](https://img.shields.io/github/actions/workflow/status/north-numerical-computing/cpfloat/run_octave_tests.yml?branch=main&label=octave_tests)](https://github.com/north-numerical-computing/cpfloat/actions/workflows/run_c_tests.yml)
 [![GitHub](https://img.shields.io/github/license/north-numerical-computing/cpfloat)](LICENSE.md)
 
-# CPFloat: Custom-Precision Floating-Point numbers
+# CPFloat: Custom-Precision Floating-point numbers
 
-CPFloat is a C library for simulating low-precision floating-point arithmetics. CPFloat provides efficient routines for rounding, performing arithmetic operations, evaluating  mathematical functions, and querying properties of the simulated low-precision format. Internally, numbers are stored in `float` or `double` arrays. The low-precision format (target format) follows an extension of the formats defined in the IEEE 754 standard [[5]](#ref5) and is entirely specified by four parameters:
-* a positive integer *p*, which represents the number of digits of precision;
-* a positive integer *e*<sub>min</sub>, which represents the minimum supported exponent;
-* a positive integer *e*<sub>max</sub>, which represents the maximum supported exponent; and
-* a Boolean variable σ, set to **true** if subnormal are supported and to **false** otherwise.
+CPFloat is a C library for simulating low-precision floating-point arithmetics. It provides efficient routines for rounding, performing arithmetic operations, evaluating  mathematical functions, and querying properties of the simulated low-precision format. Internally, numbers are stored in arrays of `float` or `double` values. The low-precision format (target format) follows an extension of the formats defined in the IEEE 754 standard [[5]](#ref5) and is specified by five parameters:
+* a positive integer *p*, which represents the number of binary digits of precision;
+* an integer *e*<sub>min</sub>, which represents the minimum supported exponent;
+* an integer *e*<sub>max</sub>, which represents the maximum supported exponent;
+* a Boolean variable σ, set to **true** if subnormal numbers are supported and to **false** otherwise; and
++ a positive real *x*<sub>max</sub>, which represents the largest representable finite number.
 
-Valid choices of *p*, *e*<sub>min</sub>, and *e*<sub>max</sub> depend on the format in which the converted numbers are to be stored (storage format). A more extensive description of the characteristics of the low-precision formats that can be used, together with more details on admissible values for *p*, *e*<sub>min</sub>, *e*<sub>max</sub>, and *σ* can be found in [[1]](#ref1).
+Valid choices of *p*, *e*<sub>min</sub>, *e*<sub>max</sub>, and *x*<sub>max</sub> depend on the format in which the converted numbers are to be stored (storage format). x<sub>max</sub> must be a finite number representable with *p* binary digits of precision and exponent e<sub>max</sub>, and the precision of the target format must be strictly smaller than that of the storage format. By default, x<sub>max</sub> = 2<sup>e<sub>max</sub></sup>(2 − 2<sup>1−p</sup>). A more extensive description of the characteristics of the low-precision formats that can be used, together with more details on admissible values for *p*, *e*<sub>min</sub>, *e*<sub>max</sub>, and *σ* can be found in [[1]](#ref1).
 
-The library was originally intended as a faster version of the MATLAB function `chop` [[2]](#ref2), which is [available on GitHub](https://github.com/higham/chop).
-The latest versions of the library have a variety of subtle differences compared with `chop`.
-* Since [14 June 2022](https://github.com/higham/chop/commit/1d37238067042416a3554a1f5e6cdd248b613999), `chop` supports specifying the function for generating random numbers. The MEX interface of CPFloat does not offer this capability, as the pseudo-random numbers used are generated in C and not in MATLAB.
-* Since v0.6.0, CPFloat allows users to specify *e*<sub>min</sub> and *e*<sub>max</sub> separately. In earlier versions, users can only specify *e*<sub>max</sub>, while *e*<sub>min</sub> is set to 1 – *e*<sub>max</sub>.
-* Since v0.6.0, the default 8-bit format `E4M3` has *e*<sub>max</sub> = 8 and *e*<sub>min</sub> = –6, which is consistent with the homonymous format in the December 2023 revision of the OCP 8-bit Floating Point Specification (OFP8) [[3]](#ref3). In `chop`, *e*<sub>max</sub> = 7 and *e*<sub>min</sub> = –6.
+# Differences with MATLAB `chop`
+
+The library was originally intended as a faster replacement for the MATLAB function `chop` [[2]](#ref2), which is [available on GitHub](https://github.com/higham/chop). Recent versions of the library have a variety of subtle differences compared with `chop`.
+* Since [14 June 2022](https://github.com/higham/chop/commit/1d37238067042416a3554a1f5e6cdd248b613999), `chop` users can specify a function that generates the random numbers used in stochastic rounding. The MEX interface of CPFloat does not offer this capability, as the pseudo-random numbers used are generated in C and not in MATLAB.
+* Since v0.6.0, CPFloat users can specify *e*<sub>min</sub> and *e*<sub>max</sub> independently. In earlier versions, users could only specify *e*<sub>max</sub>, while *e*<sub>min</sub> was set to 1 – *e*<sub>max</sub>.
+* Since v0.7.0, CPFloat users can specify the largest finite number *x*<sub>max</sub> independently of the precision and exponent range. In earlier versions, *x*<sub>max</sub> was 2<sup>*e*<sub>max</sub></sup>(2 − 2<sup>1−*p*</sup>).
+* For the default 8-bit format `E4M3`, *e*<sub>max</sub> = 8 and *e*<sub>min</sub> = –6 since v0.6.0, and *x*<sub>max</sub> = 448 since v0.7.0. This is consistent with the homonymous format in the OCP 8-bit Floating Point Specification (OFP8) [[3]](#ref3). In `chop`, *e*<sub>max</sub> = 7, *e*<sub>min</sub> = –6, and *x*<sub>max</sub> = 480.
 
 The code to reproduce the results of the tests in [[1]](#ref1) is [available on GitHub](https://github.com/north-numerical-computing/cpfloat_experiments).
 
 
 # Dependencies
 
-The only (optional) dependency of CPFloat is the [C implementation](https://github.com/imneme/pcg-c) of the [PCG Library](https://www.pcg-random.org), which provides a variety of high-quality pseudo-random number generators. For an in-depth discussion of the algorithms underlying the PCG Library, we recommend the [paper](https://www.pcg-random.org/paper.html) by [Melissa O'Neill](https://www.cs.hmc.edu/~oneill) [[4]](#ref4). If the header file `pcg_variants.h` in `include/pcg-c/include/pcg_variants.h` is not included at compile-time with the `--include` option, then CPFloat relies on the default C pseudo-random number generator.
+The only (optional) dependency of CPFloat is the [C implementation](https://github.com/imneme/pcg-c) of the [PCG Library](https://www.pcg-random.org), which provides a variety of high-quality pseudo-random number generators. For an in-depth discussion of the algorithms underlying the PCG Library, we recommend the [preprint](https://www.pcg-random.org/paper.html) by [Melissa O'Neill](https://www.cs.hmc.edu/~oneill) [[4]](#ref4). If the header file `pcg_variants.h` in `include/pcg-c/include/pcg_variants.h` is not included at compile-time with the `--include` option, then CPFloat relies on the default C pseudo-random number generator.
 
 The PCG Library is free software (see the [Licensing information](#licensing-information) below), and its generators are more efficient, reliable, and flexible than any combination of the functions `srand`, `rand`, and `rand_r` from the C standard library. A warning is issued at compile time if the location of `pcg_variant.h` is not specified correctly.
 
 Compiling the MEX interface requires a reasonably recent version of MATLAB or Octave.
 
-# Developer dependencies
+## Developer dependencies
 
 Testing the MEX interface requires the function `float_params`, which is [available on GitHub](https://github.com/higham/float_params). The unit tests for the C implementation in `test/cpfloat_test.ts` require the [check unit testing framework for C](https://libcheck.github.io/check), including the [`checkmk`](https://github.com/libcheck/check/tree/master/checkmk) script, and the [subunit protocol](https://github.com/testing-cabal/subunit).
 
@@ -66,9 +69,9 @@ or
 make mexoct # Compile MEX interface for Octave.
 
 ```
-These two commands compile and autotune the MEX interface in MATLAB and Octave, respectively, by using the functions `mex/cpfloat_compile.m` and `mex/cpfloat_autotune.m`. To use the interface, the `bin/` folder must be in MATLAB's search path.
+These two commands compile and autotune the MEX interface in MATLAB and Octave, respectively, by using the functions `mex/cpfloat_compile.m` and `mex/cpfloat_autotune.m`. To use the interface, the `bin/` directory must be in the MATLAB search path.
 
-On a system where the `make` build automation tool is not available, we recommend building the MEX interface by running the script `cpfloat_compile_nomake.m` in the `mex/` folder. The script attempts to compile and autotune the MEX interface using the default C compiler. The following code will download the repository as a ZIP file, inflate it, and try to compile it:
+On a system where `make` is not available, we recommend building the MEX interface by running the script `mex/cpfloat_compile_nomake.m`. The script attempts to compile and autotune the MEX interface using the default C compiler. The following code will download the repository as a ZIP file, inflate it, and try to compile it:
 
 ```matlab
 zip_url = 'https://codeload.github.com/north-numerical-computing/cpfloat/zip/refs/heads/main';
@@ -138,9 +141,9 @@ These two commands run, in MATLAB and Octave respectively, the function `test/cp
 
 <a name="ref1">[1]</a> Massimiliano Fasi and Mantas Mikaitis. [CPFloat: A C library for simulating low-precision arithmetic](https://doi.org/10.1145/3585515). ACM Trans. Math. Softw., 49(2), Article No.: 18, June 2023.
 
-<a name="ref2">[2]</a> Nicholas J. Higham and Srikara Pranesh, [Simulating Low Precision Floating-Point Arithmetic](https://doi.org/10.1137/19M1251308), SIAM J. Sci. Comput., 41, C585-C602, 2019.
+<a name="ref2">[2]</a> Nicholas J. Higham and Srikara Pranesh, [Simulating low precision floating-point arithmetic](https://doi.org/10.1137/19M1251308), SIAM J. Sci. Comput., 41, C585-C602, 2019.
 
-<a name="ref3">[3]</a> Paulius Micikevicius, Stuart Oberman, Pradeep Dubey, Marius Cornea, Andres Rodriguez, Ian Bratt, Richard Grisenthwaite, Norm Jouppi, Chiachen Chou, Amber Huffman, Michael Schulte, Ralph Wittig, Dharmesh Jani, Summer Deng. [OCP 8-bit Floating Point Specification (OFP8)](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-0-2023-12-01-pdf-1), pp. 1–16, Revision 1.0, Open Compute Project, June 2023. Revised December 2023.
+<a name="ref3">[3]</a> Stuart Oberman, Pradeep Dubey, Marius Cornea, Andres Rodriguez, Ian Bratt, Richard Grisenthwaite, Andreas Hansson, Norm Jouppi, Chiachen Chou, Gil Tabak, Amber Huffman, Michael Schulte, Ralph Wittig, Stuart Biles, Paulius Micikevicius, Dharmesh Jani, Summer Deng, Ron Diamant, and Wojciech Romaszkan. [OCP 8-bit Floating Point Specification (OFP8)](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/), pp. 1–16, Revision 1.1, Open Compute Project, June 2026.
 
 <a name="ref4">[4]</a> Melissa E. O'Neill, [PCG: A family of simple fast space-efficient statistically good algorithms for random number generation](https://www.pcg-random.org/paper.html), Technical report HMC-CS-2014-0905, Harvey Mudd College, Claremont, CA, September 2014.
 
@@ -148,7 +151,7 @@ These two commands run, in MATLAB and Octave respectively, the function `test/cp
 
 # Acknowledgements
 
-The library was written by Massimiliano Fasi and Mantas Mikaitis. We thank Nicolas Louvet, Theo Mary, Ian McInerney, and Siegfried Rump for reporting bugs and suggesting improvements.
+The library was written by Massimiliano Fasi and Mantas Mikaitis. We thank Théo Beuzeville, Nicolas Louvet, Theo Mary, Ian McInerney, and Siegfried Rump for reporting bugs and suggesting improvements.
 
 # Licensing information
 
