@@ -1,6 +1,6 @@
 #! /bin/zsh
 
-VERSION='0.6.0'
+VERSION='0.7.0'
 
 # Compute package hash using spdx-tools.
 CURL=curl

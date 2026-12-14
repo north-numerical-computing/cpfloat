@@ -5,11 +5,11 @@
 SPDXVersion: SPDX-2.2
 DataLicense: CC0-1.0
 SPDXID: SPDXRef-DOCUMENT
-DocumentName: cpfloat-0.6.0
+DocumentName: cpfloat-0.7.0
 DocumentNamespace: https://raw.githubusercontent.com/north-numerical-computing/cpfloat/master/license.spdx
 Creator: Person: Massimiliano Fasi (m.fasi@leeds.ac.uk)
 Creator: Person: Mantas Mikaitis (m.mikaitis@leeds.ac.uk)
-Created: 2026-06-23T16:58:59Z
+Created: 2026-12-14T10:06:53Z
 
 
 
@@ -19,9 +19,9 @@ Created: 2026-06-23T16:58:59Z
 
 PackageName: cpfloat
 SPDXID: SPDXRef-1
-PackageVersion: 0.6.0
+PackageVersion: 0.7.0
 PackageDownloadLocation: git://github.com/north-numerical-computing/cpfloat
-PackageVerificationCode: cc63c6a61143cda7da75584cd49d59afbb7ccc0f (excludes: ./license.spdx)
+PackageVerificationCode: 5e30d10666cb3c3faafbb74a8b90ad64bc8c27e9 (excludes: ./license.spdx)
 PackageHomePage: https://github.com/north-numerical-computing/cpfloat
 PackageLicenseConcluded: LGPL-2.1-or-later
 PackageLicenseInfoFromFiles: LGPL-2.1-or-later
@@ -46,33 +46,33 @@ LicenseInfoInFile: NONE
 FileName: ./test/cpfloat_test.ts
 SPDXID: SPDXRef-1-2
 FileType: SOURCE
-FileChecksum: SHA1: 95340e93f19110d84553317a3b6d2df131f1c01a
-FileChecksum: MD5: 979acac26030dfd5f0798ad5cd1b87e7
+FileChecksum: SHA1: f1b3397045ea5854c32288b285cc028ed135553c
+FileChecksum: MD5: 10fcd916f1a052c2108d72a29c5fde23
 LicenseConcluded: LGPL-2.1-or-later
 LicenseInfoInFile: LGPL-2.1-or-later
 
 FileName: ./test/cpfloat_test.m
 SPDXID: SPDXRef-1-3
 FileType: SOURCE
-FileChecksum: SHA1: 487b3b230b9adb11631b260258173d11f2ffdb2d
-FileChecksum: MD5: c2a331a8803bfe7ad2c430c873d25979
+FileChecksum: SHA1: 99c888db880633e6539ffe2f4fc48b7b6e6c2c9d
+FileChecksum: MD5: c78b6e11635ed5b0348b87e230631856
 LicenseConcluded: LGPL-2.1-or-later
 LicenseInfoInFile: LGPL-2.1-or-later
 
 FileName: ./util/generate_spdx.sh
 SPDXID: SPDXRef-1-4
-FileChecksum: SHA1: 0e09a107b165cb6f8a0a17ce9aa966c3e8834e96
-FileChecksum: MD5: df8cc79465336094bca0e44020b27560
+FileChecksum: SHA1: d975eed63c0d2810a21bdd55f105c1cfff3930a4
+FileChecksum: MD5: b002ec4d32a1504447f22d02eb7fee2d
 LicenseConcluded: LGPL-2.1-or-later
-LicenseInfoInFile: NONE
+LicenseInfoInFile: $file
 
 FileName: ./Makefile
 SPDXID: SPDXRef-1-5
 FileType: OTHER
-FileChecksum: SHA1: 37c7cc052ee7d5c3deeb6ba185fecaf525ad5519
-FileChecksum: MD5: d6a5fb47e72c508eeb4dad2c0f467828
+FileChecksum: SHA1: a32ba5687d76b18d96fe2a38ae5ef16187a88c41
+FileChecksum: MD5: 79747570caf889a292db355b1302eb0c
 LicenseConcluded: LGPL-2.1-or-later
-LicenseInfoInFile: LGPL-2.1-or-later
+LicenseInfoInFile: LGPL-2.1-or-laterLGPL-2.1-or-later
 
 FileName: ./docs/source/index.rst
 SPDXID: SPDXRef-1-6
@@ -101,16 +101,16 @@ LicenseInfoInFile: NONE
 FileName: ./docs/Doxyfile-project
 SPDXID: SPDXRef-1-9
 FileType: DOCUMENTATION
-FileChecksum: SHA1: e0c8bbfae93840e4ee87944bf05afee65ed0035a
-FileChecksum: MD5: 8258837e80da93b928927a61fe98a6b4
+FileChecksum: SHA1: d20ad76d0ae84eafc6bdaa8fbe8595c4f9158951
+FileChecksum: MD5: e3115151914537d3d776a74b75977e2a
 LicenseConcluded: LGPL-2.1-or-later
 LicenseInfoInFile: NONE
 
 FileName: ./README.md
 SPDXID: SPDXRef-1-10
 FileType: TEXT
-FileChecksum: SHA1: c0db0f9c846434417cf8dd42ac049b5c83991f51
-FileChecksum: MD5: 32bde105bde4eb56009d2c827f578439
+FileChecksum: SHA1: c0c29329f7470af70ece34c83e1a7a5ada290b9b
+FileChecksum: MD5: d908ebaf1061f8cc1de7974aba359727
 LicenseConcluded: LGPL-2.1-or-later
 LicenseInfoInFile: NONE
 
@@ -125,16 +125,16 @@ LicenseInfoInFile: LGPL-2.1-or-later
 FileName: ./mex/cpfloat.c
 SPDXID: SPDXRef-1-12
 FileType: SOURCE
-FileChecksum: SHA1: 643f58844eaa82799b335557d6b83150ad3252bc
-FileChecksum: MD5: 1386d13d92e54d9fe9f4c33e9fe9a878
+FileChecksum: SHA1: 15807f90204091faff8042a12f8d023a5ef68974
+FileChecksum: MD5: 2599ef7a299f65ceac8ac3ca42ff69cf
 LicenseConcluded: LGPL-2.1-or-later
 LicenseInfoInFile: LGPL-2.1-or-later
 
 FileName: ./mex/cpfloat.m
 SPDXID: SPDXRef-1-13
 FileType: SOURCE
-FileChecksum: SHA1: 94ea71ff252dc83e2019426212175925ddb7c980
-FileChecksum: MD5: 18fd4792744e21d45ca5707f640de248
+FileChecksum: SHA1: 0f87224a62565bfbb2c91d34dbf028e631989f9b
+FileChecksum: MD5: f46f36fe4bb8cbf6e614438a158174eb
 LicenseConcluded: LGPL-2.1-or-later
 LicenseInfoInFile: LGPL-2.1-or-later
 
@@ -165,8 +165,8 @@ LicenseInfoInFile: LGPL-2.1-or-later
 FileName: ./src/cpfloat_binary64.h
 SPDXID: SPDXRef-1-17
 FileType: SOURCE
-FileChecksum: SHA1: cffde0236260c8b9a209db82747f07c702b8bf18
-FileChecksum: MD5: 6593b32af7735ce26845b27b5ff4ff34
+FileChecksum: SHA1: c0e5493ed5da07072fb7996753ba2b0193797522
+FileChecksum: MD5: bc6cdab1cffc66383b936a75f7bebcd6
 LicenseConcluded: LGPL-2.1-or-later
 LicenseInfoInFile: LGPL-2.1-or-later
 
@@ -181,24 +181,24 @@ LicenseInfoInFile: LGPL-2.1-or-later
 FileName: ./src/cpfloat_template.h
 SPDXID: SPDXRef-1-19
 FileType: SOURCE
-FileChecksum: SHA1: 721c56150cb15c6ece01165820e81bb9c968628d
-FileChecksum: MD5: bc5e1abc712fb547ca29db94a1a8ec4d
+FileChecksum: SHA1: 3896081223d507a186ffcce66f33b9af391c2914
+FileChecksum: MD5: e78a560d75fbb6f672728b864930f964
 LicenseConcluded: LGPL-2.1-or-later
 LicenseInfoInFile: LGPL-2.1-or-later
 
 FileName: ./src/cpfloat_definitions.h
 SPDXID: SPDXRef-1-20
 FileType: SOURCE
-FileChecksum: SHA1: 55c51d16b1e1e0d5b49a08fe1719ad22935c6a0e
-FileChecksum: MD5: de5ceb5031b5d2df52d9fc67bc4d3d25
+FileChecksum: SHA1: cc4e00d69842e2e482a90dd7c1acffb4cc7e5d57
+FileChecksum: MD5: 2df5926b67ea92d3db4f1055155eb4f7
 LicenseConcluded: LGPL-2.1-or-later
 LicenseInfoInFile: LGPL-2.1-or-later
 
 FileName: ./src/cpfloat_autotune.c
 SPDXID: SPDXRef-1-21
 FileType: SOURCE
-FileChecksum: SHA1: 8b97e0c0b398d0b5df0f2c99e5627ec515aa99ce
-FileChecksum: MD5: 02d31b06f2bf8372d9c02fed1842b98d
+FileChecksum: SHA1: 00aad77548be8437e8a46b495071df5ac4d971a2
+FileChecksum: MD5: af245a8383610f272afc85c52e8c8c72
 LicenseConcluded: LGPL-2.1-or-later
 LicenseInfoInFile: LGPL-2.1-or-laterLGPL-2.1-or-later
 
@@ -213,15 +213,15 @@ LicenseInfoInFile: LGPL-2.1-or-later
 FileName: ./src/cpfloat_docmacros.h
 SPDXID: SPDXRef-1-23
 FileType: DOCUMENTATION
-FileChecksum: SHA1: d48a6a7c96d5d1281ae7ee3ff7293248840fe14d
-FileChecksum: MD5: 6de5d151cfb9d4d219aae373ec751787
+FileChecksum: SHA1: 0472afc521666701c52bb8fda610f81a8853a107
+FileChecksum: MD5: 2c3237c63a951f37ad7e259b3a7306f2
 LicenseConcluded: LGPL-2.1-or-later
 LicenseInfoInFile: LGPL-2.1-or-later
 
 FileName: ./src/cpfloat_binary32.h
 SPDXID: SPDXRef-1-24
 FileType: SOURCE
-FileChecksum: SHA1: 1704c6b1af034cf67909cf610ded5072fe9bc8f2
-FileChecksum: MD5: 549fc711122a67743ad25ce9ba5a9c7c
+FileChecksum: SHA1: 9b47de98185b36c5199b1c45d418ed6acf9fc7ad
+FileChecksum: MD5: 4fd5556cb3534bbf5a32b880faa36984
 LicenseConcluded: LGPL-2.1-or-later
 LicenseInfoInFile: LGPL-2.1-or-later
